@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#214b35"><link rel="manifest" href="manifest.webmanifest">
+<title>ماجراجویی در سرزمین کسرها</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap');
+*{box-sizing:border-box}body{margin:0;overflow:hidden;touch-action:none;font-family:Vazirmatn,Tahoma,sans-serif;background:#83c9e8;color:#fff}
+#game{position:fixed;inset:0}canvas{display:block}
+.panel{background:rgba(15,35,28,.91);border:2px solid #9acb74;border-radius:18px;box-shadow:0 8px 24px #0006;padding:20px}
+#start,#question,#finish,#help{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(#102b285c,#102b28b8);z-index:5}
+#question,#finish,#help{display:none}
+.card{width:min(560px,96vw);max-height:92vh;overflow:auto;text-align:center}
+h1{font-size:clamp(25px,5vw,42px);margin:5px 0 12px;color:#ffe58a;text-shadow:2px 3px #553c20}
+h2{color:#ffe58a;margin:5px 0 12px}p{line-height:1.9;margin:8px 0}
+input{width:100%;padding:13px;border-radius:10px;border:2px solid #b5d88b;font:inherit;font-size:17px;margin:12px 0;text-align:center}
+button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 18px;margin:5px;background:#f4c34f;color:#3b2b13;cursor:pointer;box-shadow:0 4px #a87923}
+button:active{transform:translateY(3px);box-shadow:0 1px #a87923}
+button.alt{background:#83c9e8;color:#153746;box-shadow:0 4px #397d99}
+#hud{position:fixed;top:10px;right:10px;left:10px;display:none;z-index:2;pointer-events:none;justify-content:space-between;gap:8px;align-items:flex-start}
+.pill{background:#173629dc;border:2px solid #a8d87c;border-radius:13px;padding:8px 12px;font-weight:800;text-shadow:1px 2px #000}
+#hint{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:2;background:#142b22df;padding:10px 18px;border-radius:12px;text-align:center;display:none;max-width:90vw}
+#controls{position:fixed;bottom:14px;left:14px;z-index:3;display:none;gap:6px;direction:ltr}
+#controls button{width:58px;height:56px;padding:0;font-size:24px;opacity:.88;touch-action:none;user-select:none;-webkit-user-select:none}
+#action{position:fixed;bottom:22px;right:18px;z-index:3;display:none}
+#action button{background:#e8a53d;color:#321e0c}
+#progress{height:10px;background:#ffffff33;border-radius:20px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:#f6d45f}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:16px}
+.answers button{margin:0;min-height:54px}
+#feedback{min-height:30px;font-weight:800;color:#ffe58a;margin-top:12px}
+.small{font-size:13px;opacity:.88}
+@media(max-width:600px){.panel{padding:15px}.answers{grid-template-columns:1fr 1fr}#hud{font-size:11px;top:5px;left:5px;right:5px;gap:4px}.pill{padding:6px 7px}#controls{bottom:10px;left:8px}#action{bottom:16px;right:8px}#action button{font-size:13px;padding:11px 12px}#hint{bottom:82px;font-size:12px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="start"><div class="panel card">
+<h1>⛏️ ماجراجویی در سرزمین کسرها</h1>
+<p>به دنیای مکعبی ریاضی خوش آمدی! در چهار سرزمین بگرد، صندوق‌ها را پیدا کن و با حل معماها ستاره بگیر.</p><p class="small" style="color:#b9f28c">پیشرفت بازی و نامت برای ورود بعدی روی همین گوشی ذخیره می‌شود.</p>
+<input id="playerName" maxlength="20" placeholder="اسم دانش‌آموز را بنویس">
+<div class="panel" style="text-align:right;background:#ffffff12">
+<b style="color:#ffe58a">راهنمای بازی</b>
+<p>📱 با دکمه‌های لمسی جهت‌دار پایین صفحه حرکت کن؛ گوشی را افقی نگه دار تا دید بهتری داشته باشی.</p>
+<p>📦 کنار صندوق بایست و دکمه «باز کردن صندوق» را لمس کن.</p>
+<p>🧭 از دروازه‌های رنگی برای رفتن به سرزمین بعدی استفاده کن.</p>
+<p>⭐ هر پاسخ درست یک ستاره دارد. عجله نکن و با دقت فکر کن!</p>
+<p class="small">بازی برای گوشی طراحی شده است. نام، امتیاز و صندوق‌های بازشده روی همین دستگاه ذخیره می‌شوند.</p>
+</div>
+<p class="small" style="color:#ffe58a;margin-top:12px">طراح و توسعه‌دهنده: مرضیه غلامی</p><button id="startBtn">شروع / ادامه ماجراجویی 🚀</button>
+<button class="alt" id="helpBtn">راهنمای مراحل</button>
+</div></div>
+<div id="help"><div class="panel card"><h2>چهار سرزمین کسرها</h2>
+<p>۱. دشت کسرها: شناخت صورت و مخرج و مفهوم قسمت‌های مساوی.</p>
+<p>۲. پل محور: پیدا کردن جای کسرهای ساده روی محور اعداد.</p>
+<p>۳. باغ کسرهای برابر: تشخیص کسرهای مساوی با کمک شکل‌ها، بدون ضرب.</p>
+<p>۴. کوه مقایسه: مقایسه با شکل یا با صورت‌های مساوی یا مخرج‌های مساوی.</p>
+<button id="closeHelp">متوجه شدم</button></div></div>
+<div id="hud"><div class="pill" id="who">دانش‌آموز</div><div class="pill" id="worldName">دشت کسرها</div><div class="pill">⭐ <span id="score">۰</span></div><div class="pill"><button id="sound" style="margin:0;padding:4px 9px">🔊</button></div></div>
+<div id="hint">به صندوق نزدیک شو و E را بزن</div>
+<div id="controls">
+<div style="display:grid;grid-template-columns:repeat(3,54px);gap:4px">
+<span></span><button data-key="ArrowUp">▲</button><span></span>
+<button data-key="ArrowLeft">◀</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button>
+</div></div>
+<div id="action"><button id="openChest">باز کردن صندوق 📦</button></div>
+<div id="question"><div class="panel card"><h2 id="qWorld">آزمون</h2><p id="qText" style="font-size:20px;font-weight:800"></p><div id="qVisual" style="font-size:28px;letter-spacing:4px;margin:10px"></div><div class="answers" id="answers"></div><div id="feedback"></div><button id="continue" style="display:none">ادامه ماجراجویی</button></div></div>
+<div id="finish"><div class="panel card"><p class="small">طراح و توسعه‌دهنده: مرضیه غلامی</p><h1>🏆 آفرین قهرمان!</h1><h2 id="finalName"></h2><p id="finalScore"></p><p>تو هر چهار سرزمین کسرها را گشتی. به تلاش خودت افتخار کن!</p><button onclick="location.reload()">بازی دوباره</button></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const $=id=>document.getElementById(id);
+let scene,camera,renderer,player,clock,score=0,playerName='قهرمان',world=0,chests=[],nearChest=null,keys={},soundOn=true,audioCtx=null,answered=new Set(),worldDone=[false,false,false,false];
+const SAVE_KEY='fraction-adventure-save-v2';
+let savedData={};
+try{savedData=JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')||{};}catch(e){savedData={};}
+if(Array.isArray(savedData.answered)) answered=new Set(savedData.answered);
+score=Number(savedData.score)||0;
+world=Math.max(0,Math.min(3,Number(savedData.world)||0));
+playerName=typeof savedData.name==='string'?savedData.name:'قهرمان';
+function saveProgress(){
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify({name:playerName,score,world,answered:[...answered],updatedAt:Date.now()}));}catch(e){}
+}
+const worlds=[
+{name:'دشت کسرها',color:0x78b957,sky:0x8ed4ef,qs:[
+['در کسر ۳/۴، عدد ۳ چه چیزی را نشان می‌دهد؟','قسمت‌های رنگ‌شده','تعداد قسمت‌های مساوی کل','تعداد شکل‌ها','مخرج',0,'🟩🟩🟩⬜'],
+['یک کیک به ۵ قسمت مساوی تقسیم شده و ۲ قسمت آن خورده شده است. چه کسری خورده شده؟','۲/۵','۵/۲','۳/۵','۲/۳',0,'🍰'],
+['در کسر ۱/۶، عدد ۶ چه چیزی را نشان می‌دهد؟','قسمت‌های انتخاب‌شده','تعداد قسمت‌های مساوی کل','تعداد کیک‌ها','هیچ‌کدام',1,'🟦⬜⬜⬜⬜⬜'],
+['کدام شکل ۱/۲ را نشان می‌دهد؟','🟩⬜','🟩🟩⬜','🟩⬜⬜','🟩🟩🟩⬜',0,'']
+]},
+{name:'پل محور',color:0x9acb6b,sky:0x9edcf0,qs:[
+['کدام کسر درست در وسط ۰ و ۱ قرار می‌گیرد؟','۱/۲','۱/۳','۱/۴','۳/۴',0,'۰ ───── ؟ ───── ۱'],
+['روی محور از ۰ تا ۱ به ۴ قسمت مساوی تقسیم شده. نقطه دوم چه کسری است؟','۱/۴','۲/۴','۳/۴','۴/۴',1,'۰ |---|---|---|---| ۱'],
+['کدام کسر به ۱ نزدیک‌تر است؟','۱/۴','۲/۴','۳/۴','۱/۴',2,'۰ ─────────── ۱'],
+['اگر فاصله ۰ تا ۱ سه قسمت مساوی شود، اولین خط چه کسری است؟','۱/۳','۲/۳','۳/۳','۱/۲',0,'۰ |----|----|----| ۱']
+]},
+{name:'باغ کسرهای برابر',color:0x73b96d,sky:0x9ad8ef,qs:[
+['کدام کسر با ۱/۲ برابر است؟','۲/۴','۱/۴','۳/۴','۱/۳',0,'🟩⬜   =   🟩🟩⬜⬜'],
+['در دو شکل زیر مقدار رنگی برابر است. جای خالی چیست؟ ۱/۲ = ؟/۴','۲/۴','۳/۴','۱/۴','۴/۴',0,'🟩⬜   =   🟩🟩⬜⬜'],
+['کدام گزینه با ۲/۴ برابر است؟','۱/۲','۱/۴','۳/۴','۲/۳',0,'🟩🟩⬜⬜'],
+['یک شکل به ۶ قسمت مساوی تقسیم شده و ۳ قسمت رنگی است. کدام کسر برابر آن است؟','۱/۲','۱/۳','۲/۳','۱/۶',0,'🟩🟩🟩⬜⬜⬜']
+]},
+{name:'کوه مقایسه',color:0x83a96b,sky:0xa7d9ed,qs:[
+['کدام بزرگ‌تر است؟ ۳/۵ یا ۲/۵','۳/۵','۲/۵','برابرند','نمی‌دانیم',0,'🟩🟩🟩⬜⬜  /  🟩🟩⬜⬜⬜'],
+['کدام بزرگ‌تر است؟ ۲/۳ یا ۲/۵','۲/۳','۲/۵','برابرند','نمی‌دانیم',0,'🟩🟩⬜  /  🟩🟩⬜⬜⬜'],
+['علامت درست را انتخاب کن: ۱/۴  ؟  ۳/۴','<','>','=','+',0,'🟩⬜⬜⬜  /  🟩🟩🟩⬜'],
+['کدام کسر کوچک‌تر است؟ ۱/۳ یا ۱/۲','۱/۳','۱/۲','برابرند','نمی‌دانیم',0,'🟩⬜⬜  /  🟩⬜']
+]}
+];
+function init(){
+ $('playerName').value=playerName==='قهرمان'?'':playerName;
+ $('score').textContent=score.toLocaleString('fa-IR');
+ $('worldName').textContent=worlds[world].name;
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x8ed4ef);scene.fog=new THREE.Fog(0x8ed4ef,28,75);
+ camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,150);
+ renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;$('game').appendChild(renderer.domElement);
+ scene.add(new THREE.HemisphereLight(0xffffff,0x53713b,2));
+ const sun=new THREE.DirectionalLight(0xffffff,2.1);sun.position.set(-15,28,12);sun.castShadow=true;scene.add(sun);
+ clock=new THREE.Clock();buildWorld(world);animate();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+}
+function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:1})}
+function cube(x,y,z,sx,sy,sz,color,parent=scene){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),mat(color));m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function buildWorld(w){
+ world=w;chests=[];nearChest=null;
+ if(scene){for(let i=scene.children.length-1;i>=0;i--){let o=scene.children[i];if(o.userData.worldObj)scene.remove(o)}}
+ scene.background=new THREE.Color(worlds[w].sky);scene.fog.color=new THREE.Color(worlds[w].sky);
+ const ground=cube(0,-.55,0,100,1,100,worlds[w].color);ground.userData.worldObj=true;
+ // Broad open clearing with trees around the perimeter; canopy is translucent to keep the player visible.
+ for(let i=0;i<42;i++){let x=(Math.random()-.5)*88,z=(Math.random()-.5)*88;if(Math.abs(x)<12&&Math.abs(z)<18)continue;tree(x,z)}
+ // path blocks and landmarks
+ for(let z=-28;z<30;z+=4)cube(0,.02,z,3,.12,3,0xb99a62).userData.worldObj=true;
+ for(let i=0;i<8;i++){cube(-7+i*2,.15,-7,1,.3,1,0x9b8a6c).userData.worldObj=true}
+ // player
+ if(player)scene.remove(player);
+ player=new THREE.Group();
+ cube(0,.85,0,.8,1,.65,0x2d74bd,player);
+ cube(0,1.58,0,.78,.62,.68,0xe5b78b,player);
+ cube(-.2,1.65,.35,.1,.1,.04,0x222222,player);cube(.2,1.65,.35,.1,.1,.04,0x222222,player);
+ cube(0,.15,0,.8,.25,.65,0x33404a,player);
+ player.position.set(0,0,10);scene.add(player);
+ // four treasure chests
+ const spots=[[-5,1], [5,-9],[-5,-19],[6,-29]];
+ spots.forEach((p,i)=>{let g=new THREE.Group();cube(0,.45,0,1.6,.9,1.2,0x9b5b25,g);cube(0,.92,0,1.65,.18,1.25,0xd18a35,g);cube(0,.55,.63,.18,.35,.08,0xf5d35e,g);g.position.set(p[0],0,p[1]);g.userData.worldObj=true;scene.add(g);chests.push({mesh:g,index:i,opened:answered.has(w+'-'+i)})});
+ // portal
+ const portal=cube(0,1.7,-38,4,3.5,.5,0x6a4aa5);portal.userData.worldObj=true;
+ for(let i=0;i<5;i++)cube(-2+i,3.7,-38,.8,.4,.6,0xffd75e).userData.worldObj=true;
+ camera.position.set(0,5,16);camera.lookAt(player.position);
+}
+function tree(x,z){
+ const g=new THREE.Group();let trunk=new THREE.Mesh(new THREE.BoxGeometry(.8,3,.8),mat(0x76502d));trunk.position.y=1.5;g.add(trunk);
+ let crown=new THREE.Mesh(new THREE.BoxGeometry(3.2,2.8,3.2),new THREE.MeshStandardMaterial({color:0x347a36,transparent:true,opacity:.78}));crown.position.y=3.7;g.add(crown);
+ let top=new THREE.Mesh(new THREE.BoxGeometry(2.2,1.5,2.2),new THREE.MeshStandardMaterial({color:0x4c963f,transparent:true,opacity:.78}));top.position.y=5.1;g.add(top);
+ g.position.set(x,0,z);g.userData.worldObj=true;scene.add(g);
+}
+function animate(){
+ requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.05);
+ if(player && $('start').style.display==='none' && $('question').style.display==='none' && $('finish').style.display==='none'){
+ let dx=0,dz=0;if(keys.KeyW||keys.ArrowUp)dz-=1;if(keys.KeyS||keys.ArrowDown)dz+=1;if(keys.KeyA||keys.ArrowLeft)dx-=1;if(keys.KeyD||keys.ArrowRight)dx+=1;
+ if(dx||dz){let l=Math.hypot(dx,dz);dx/=l;dz/=l;player.position.x+=dx*9*dt;player.position.z+=dz*9*dt;player.rotation.y=Math.atan2(dx,dz)}
+ player.position.x=THREE.MathUtils.clamp(player.position.x,-43,43);player.position.z=THREE.MathUtils.clamp(player.position.z,-43,43);
+ camera.position.lerp(new THREE.Vector3(player.position.x,player.position.y+5.5,player.position.z+9),.09);camera.lookAt(player.position.x,player.position.y+1,player.position.z);
+ let closest=null,dist=99;chests.forEach(c=>{let d=player.position.distanceTo(c.mesh.position);if(d<3.2&&!c.opened){closest=c;dist=d}});
+ nearChest=closest;$('action').style.display=closest?'block':'none';$('hint').style.display=closest?'block':'none';
+ if(!closest){let d=Math.hypot(player.position.x,player.position.z+38);if(d<4&&world<3){$('hint').textContent='به دروازه نزدیک شدی؛ برای رفتن به سرزمین بعدی E را بزن';$('hint').style.display='block';nearChest={portal:true}}}
+ }
+ renderer.render(scene,camera);
+}
+function startAudio(){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();let master=audioCtx.createGain();master.gain.value=soundOn?.07:0;master.connect(audioCtx.destination);
+ // gentle original looping arpeggio
+ let notes=[261.6,329.6,392,329.6,293.7,349.2,440,349.2],n=0;
+ function beep(){if(!audioCtx)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';o.frequency.value=notes[n++%notes.length];g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.16,audioCtx.currentTime+.04);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.38);o.connect(g);g.connect(master);o.start();o.stop(audioCtx.currentTime+.4);setTimeout(beep,430)}beep();}catch(e){}}
+function sfx(freq=660){if(!audioCtx||!soundOn)return;let o=audioCtx.createOscillator(),g=audioCtx.createGain();o.frequency.value=freq;o.connect(g);g.connect(audioCtx.destination);g.gain.setValueAtTime(.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.2);o.start();o.stop(audioCtx.currentTime+.21)}
+function openAction(){if(!nearChest)return;if(nearChest.portal){if(world<3){buildWorld(world+1);saveProgress();$('worldName').textContent=worlds[world].name;player.position.set(0,0,10);sfx(880)}return}ask(nearChest)}
+function ask(chest){let q=worlds[world].qs[chest.index];$('qWorld').textContent=worlds[world].name+' · صندوق '+(chest.index+1);$('qText').textContent=q[0];$('qVisual').textContent=q[6]||'';$('feedback').textContent='';$('continue').style.display='none';$('answers').innerHTML='';q.slice(1,5).forEach((a,i)=>{let b=document.createElement('button');b.textContent=a;b.onclick=()=>answer(i,q,chest);$('answers').appendChild(b)});$('question').style.display='flex'}
+function answer(i,q,chest){[...$('answers').children].forEach(b=>b.disabled=true);if(i===q[5]){score++;saveProgress();$('score').textContent=score.toLocaleString('fa-IR');$('feedback').textContent='آفرین! پاسخ درست است ⭐';$('feedback').style.color='#b9f28c';sfx(880);chest.opened=true;answered.add(world+'-'+chest.index);saveProgress();chest.mesh.rotation.y=.15;chest.mesh.children[1].position.y=1.25;}else{$('feedback').textContent='یک بار دیگر فکر کن؛ پاسخ درست: '+q[i+1];$('feedback').style.color='#ffb2a5';sfx(180)}
+ $('continue').style.display='inline-block';$('continue').onclick=()=>{$('question').style.display='none';if(chests.every(c=>c.opened)){worldDone[world]=true;if(world===3){$('finish').style.display='flex';$('finalName').textContent=playerName+'، قهرمان سرزمین کسرها!';$('finalScore').textContent='امتیاز تو: '+score+' از ۱۶ ستاره';}else{$('hint').textContent='چهار صندوق را پیدا کردی! به دروازه انتهای مسیر برو.'}}};}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'||e.code==='Space'){e.preventDefault();openAction()}});
+addEventListener('keyup',e=>keys[e.code]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+$('openChest').onclick=openAction;$('startBtn').onclick=()=>{playerName=$('playerName').value.trim()||playerName||'قهرمان';saveProgress();$('who').textContent='👤 '+playerName;$('worldName').textContent=worlds[0].name;$('start').style.display='none';$('hud').style.display='flex';$('controls').style.display='block';startAudio()};
+$('helpBtn').onclick=()=>$('help').style.display='flex';$('closeHelp').onclick=()=>$('help').style.display='none';
+$('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊':'🔇';if(audioCtx)audioCtx.resume();};
+init();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

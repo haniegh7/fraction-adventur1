@@ -1,0 +1,11 @@
+{
+  "name": "ماجراجویی در سرزمین کسرها",
+  "short_name": "سرزمین کسرها",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#214b35",
+  "theme_color": "#214b35",
+  "lang": "fa",
+  "dir": "rtl",
+  "icons": []
+}
